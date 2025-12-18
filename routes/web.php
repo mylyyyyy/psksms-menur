@@ -5,15 +5,21 @@ use App\Http\Controllers\AntrianController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LoginController; // Kita buat nanti
 use App\Livewire\MonitorAntrian;
+use App\Http\Controllers\RekapController;
+use App\Http\Controllers\DokterController;
+use App\Http\Controllers\PoliController;
+use App\Http\Controllers\LaporanController;
 
 // 1. LANDING PAGE (Halaman Utama)
 Route::get('/', function () {
     return view('landing');
 })->name('landing');
 
-// 2. BAGIAN PASIEN (Pendaftaran)
+// Route Halaman Depan Kiosk (GET)
 Route::get('/daftar', [AntrianController::class, 'index'])->name('antrian.index');
-Route::post('/daftar', [AntrianController::class, 'store'])->name('antrian.store');
+
+// Route Proses Daftar / Ambil Antrian (POST) - TAMBAHKAN INI
+Route::post('/daftar', [AntrianController::class, 'store'])->name('antrian.daftar');
 
 // 3. MONITOR TV (Tanpa Login)
 Route::get('/monitor', MonitorAntrian::class)->name('monitor');
@@ -29,3 +35,15 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
 Route::post('/admin/panggil/{id}', [AdminController::class, 'panggil'])->name('admin.panggil');
 Route::post('/admin/selesai/{id}', [AdminController::class, 'selesai'])->name('admin.selesai');
+Route::post('/admin/lewati/{id}', [AdminController::class, 'lewati'])->name('admin.lewati');
+
+// ROUTE DOKTER
+Route::resource('admin/dokter', DokterController::class, ['as' => 'admin']);
+
+// ROUTE POLI
+Route::resource('admin/poli', PoliController::class, ['as' => 'admin'])->only(['index', 'update']);
+
+// ROUTE LAPORAN
+Route::get('admin/laporan', [LaporanController::class, 'index'])->name('admin.laporan');
+// ROUTE DATA REKAP
+Route::get('admin/rekap', [RekapController::class, 'index'])->name('admin.rekap');

@@ -4,45 +4,74 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Antrian;
+use App\Models\Poli; // Pastikan Model Poli di-import
 use Carbon\Carbon;
 
 class AdminController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $today = Carbon::today();
+        
+        // 1. Cek apakah ada filter Poli dari URL (misal: ?poli=1)
+        $filterPoli = $request->query('poli'); 
+        $namaPoliAktif = 'Semua Poli';
 
-        // 1. Ambil Antrian yang sedang 'dipanggil' (Pasien Aktif)
-        $current = Antrian::with('poli', 'pasien')
-                    ->whereDate('tanggal', $today)
-                    ->where('status', 'dipanggil')
-                    ->first();
+        // 2. Siapkan Query Dasar
+        $currentQuery = Antrian::with('poli', 'pasien')
+                        ->whereDate('tanggal', $today)
+                        ->where('status', 'dipanggil');
 
-        // 2. Ambil List Antrian yang masih 'menunggu'
-        $waiting = Antrian::with('poli', 'pasien')
-                    ->whereDate('tanggal', $today)
-                    ->where('status', 'menunggu')
-                    ->orderBy('nomor_antrian', 'asc')
-                    ->get();
+        $waitingQuery = Antrian::with('poli', 'pasien')
+                        ->whereDate('tanggal', $today)
+                        ->where('status', 'menunggu')
+                        ->orderBy('nomor_antrian', 'asc');
 
-        // 3. Statistik Sederhana
-        $total   = Antrian::whereDate('tanggal', $today)->count();
-        $sisa    = Antrian::whereDate('tanggal', $today)->where('status', 'menunggu')->count();
-        $selesai = Antrian::whereDate('tanggal', $today)->where('status', 'selesai')->count();
+        $statsQuery   = Antrian::whereDate('tanggal', $today);
 
-        return view('admin.dashboard', compact('current', 'waiting', 'total', 'sisa', 'selesai'));
+        // 3. Terapkan Filter jika ada
+        if ($filterPoli) {
+            $currentQuery->where('id_poli', $filterPoli);
+            $waitingQuery->where('id_poli', $filterPoli);
+            $statsQuery->where('id_poli', $filterPoli);
+            
+            // Ambil nama poli untuk judul dashboard
+            $poliData = Poli::find($filterPoli);
+            if($poliData) $namaPoliAktif = $poliData->nama_poli;
+        }
+
+        // 4. Eksekusi Query
+        $current = $currentQuery->first();
+        $waiting = $waitingQuery->get();
+        
+        // Statistik (Clone query agar tidak merusak query asli)
+        $total   = (clone $statsQuery)->count();
+        $sisa    = (clone $statsQuery)->where('status', 'menunggu')->count();
+        $selesai = (clone $statsQuery)->where('status', 'selesai')->count();
+
+        // Kirim semua data ke View
+        return view('admin.dashboard', compact(
+            'current', 'waiting', 'total', 'sisa', 'selesai', 
+            'namaPoliAktif', 'filterPoli'
+        ));
     }
 
     public function panggil($id)
     {
-        // Set semua yang statusnya 'dipanggil' jadi 'selesai' dulu (agar tidak ada 2 pasien aktif)
-        Antrian::where('status', 'dipanggil')->whereDate('tanggal', Carbon::today())->update(['status' => 'selesai']);
+        // Sebelum panggil baru, selesaikan dulu yang sedang dipanggil (di poli yang sama/semua)
+        // Opsional: Bisa diperketat hanya menyelesaikan antrian di poli yang sama
+        $antrianBaru = Antrian::findOrFail($id);
+        
+        // Update antrian lama di poli yang sama menjadi selesai
+        Antrian::where('status', 'dipanggil')
+                ->where('id_poli', $antrianBaru->id_poli) 
+                ->whereDate('tanggal', Carbon::today())
+                ->update(['status' => 'selesai']);
 
         // Set pasien baru jadi 'dipanggil'
-        $antrian = Antrian::findOrFail($id);
-        $antrian->update(['status' => 'dipanggil', 'waktu_panggil' => now()]);
+        $antrianBaru->update(['status' => 'dipanggil', 'waktu_panggil' => now()]);
 
-        return redirect()->back()->with('success', 'Memanggil nomor ' . $antrian->nomor_antrian);
+        return redirect()->back()->with('success', 'Memanggil nomor ' . $antrianBaru->nomor_antrian);
     }
 
     public function selesai($id)
@@ -54,9 +83,9 @@ class AdminController extends Controller
 
     public function lewati($id)
     {
-        // Fitur tambahan: Jika pasien dipanggil 3x tidak datang, klik lewati
         $antrian = Antrian::findOrFail($id);
-        $antrian->update(['status' => 'batal']); // Atau status khusus 'dilewati'
-        return redirect()->back()->with('warning', 'Antrian dilewati.');
+        // Status 'batal' atau buat status khusus 'skipped'
+        $antrian->update(['status' => 'batal']); 
+        return redirect()->back()->with('success', 'Antrian dilewati (Batal).');
     }
 }
