@@ -11,7 +11,7 @@ class User extends Authenticatable
 
     protected $table = 'users';
     protected $primaryKey = 'id_user'; // Custom PK
-    public $timestamps = false; // Matikan karena tabelmu cuma punya created_at
+    public $timestamps = false; 
 
     protected $fillable = [
         'nama',

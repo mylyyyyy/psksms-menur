@@ -82,8 +82,8 @@
 
             <p class="px-2 text-[10px] font-bold text-blue-200 uppercase tracking-wider mb-2">Manajemen Data</p>
 
-            <a href="{{ route('admin.rekap') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('admin.rekap') ? 'bg-white text-blue-700 shadow-md font-bold' : 'text-blue-50 hover:bg-white/10 hover:text-white' }}">
-                <svg class="w-5 h-5 {{ request()->routeIs('admin.rekap') ? 'text-blue-600' : 'text-blue-200 group-hover:text-white' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+            <a href="{{ route('admin.laporan') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('admin.laporan') ? 'bg-white text-blue-700 shadow-md font-bold' : 'text-blue-50 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 {{ request()->routeIs('admin.laporan') ? 'text-blue-600' : 'text-blue-200 group-hover:text-white' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
                 <span class="text-sm">Data Rekap</span>
             </a>
 

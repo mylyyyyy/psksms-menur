@@ -46,4 +46,4 @@ Route::resource('admin/poli', PoliController::class, ['as' => 'admin'])->only(['
 // ROUTE LAPORAN
 Route::get('admin/laporan', [LaporanController::class, 'index'])->name('admin.laporan');
 // ROUTE DATA REKAP
-Route::get('admin/rekap', [RekapController::class, 'index'])->name('admin.rekap');
+Route::get('admin/rekap', [RekapController::class, 'index'])->name('admin.laporan');
